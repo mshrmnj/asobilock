@@ -84,6 +84,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .rows .r.sub b{font-size:15px;color:var(--muted);font-weight:500}
 .tw{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
 .tw small{font-size:11px;color:var(--muted)}
+.ccar{margin:12px 0 4px}.ctag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:2px 8px;font-weight:600}.ctag.fix{color:var(--unlock);border-color:var(--unlock)}.ccar .cnote{margin:6px 0 0;font-size:11px;color:var(--muted)}
 .rows .r.sub2{padding-left:1em;font-size:11.5px}
 .rows .r.sub2 b{font-size:14px}
 .rows .r + .r:not(.sub){border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
@@ -1773,13 +1774,13 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     var s=state.settings, t=todayIso(), start=dayNum(s.start), end=dayNum(t);
     var c0=cfgAt(dIso(start)), fd=(+c0.lifeDaily||0), cap=+c0.gorakuMonthly||0, budSum=0;
     var weekStart=(function(){ var d=new Date(); var w=state.settings.weekStart==="sun"?d.getDay():(d.getDay()+6)%7; d.setDate(d.getDate()-w); return iso(d); })();
-    var r={R:0,L:0,U:0,S:0,E:0,days:Math.max(0,end-start+1),fd:fd,cap:cap,food:0,foodToday:0,shopMonth:0,goraku:0,todayGoraku:0,exCount:0,weekEx:0,repaid:0,unlocked:0,monthTotal:0,monthUnlocked:0};
+    var r={R:0,L:0,U:0,S:0,E:0,days:Math.max(0,end-start+1),fd:fd,cap:cap,food:0,foodToday:0,shopMonth:0,goraku:0,todayGoraku:0,exCount:0,weekEx:0,repaid:0,unlocked:0,monthTotal:0,monthUnlocked:0,ends:{}};
     var byDay={}, wkd={}, qAcc=null;
     entries.forEach(function(e){ if(!e.date) return; var k=dayNum(e.date); if(k<start||k>end) return; (byDay[k]=byDay[k]||[]).push(e); });
     for (var d=start; d<=end; d++){
       var cd=cfgAt(dIso(d)), md=cd.mode||"full"; fd=md==="full"?(+cd.lifeDaily||0):0;
       if (d===start || new Date(d*86400000).getUTCDate()===1){
-        if (d!==start){ var A=r.S+r.U; if (md==="full"){ if (A>0){ r.R+=A; r.S=0; } else r.S=A; r.U=0; } else { if (A>0){ r.U=A; r.S=0; } else { r.S=A; r.U=0; } } }
+        if (d!==start){ r.ends[dIso(d-1).slice(0,7)]={R:r.R,S:r.S,U:r.U,L:r.L,md:md}; var A=r.S+r.U; if (md==="full"){ if (A>0){ r.R+=A; r.S=0; } else r.S=A; r.U=0; } else { if (A>0){ r.U=A; r.S=0; } else { r.S=A; r.U=0; } } }
         var cm=cd; cap=md==="gamble"?0:(+cm.gorakuMonthly||0);
         r.L+=cap; r.monthTotal=r.L; r.monthUnlocked=0; r.monthLife=0;
         var dd=new Date(d*86400000), dimm=new Date(Date.UTC(dd.getUTCFullYear(), dd.getUTCMonth()+1, 0)).getUTCDate();
@@ -3000,7 +3001,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     $("applyCancel").onclick=function(){ $("applyModal").classList.remove("open"); };
   };
 
-  var APP_VERSION="1.12.0";
+  var APP_VERSION="1.13.0";
   /* ---------- rare unlock ---------- */
   var RARE=[
     {k:"kami",n:"神",p:1/16384,lab:"1/16384",col:"linear-gradient(135deg,#FF4D4D,#FFC93C,#5BFF8A,#3BC8FF,#B05BFF)",solid:"#B05BFF",t:"GOD UNLOCK"},
@@ -3521,6 +3522,23 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
   };
   $("gaSheetBody").addEventListener("change", function(ev){ var t=ev.target; if (t.dataset.gad){ ga[t.dataset.gad]=t.value; renderGaSheet(); renderCal(); } });
   function gaToTop(){ var el=$("gaTop"); if (el) el.scrollIntoView({block:"start"}); }
+  function carryHtml(first){
+    var s=state.settings, t=todayIso(), mk=first.slice(0,7), tm=t.slice(0,7);
+    if (calCat!=="all" || !s.start || mk<s.start.slice(0,7) || mk>tm) return "";
+    var c=compute(), mo=+mk.slice(5,7), nm=(mo%12+1)+"月", R, S, U, L, md, rest=0, cur=mk===tm;
+    if (cur){ md=curMode(); R=c.R; S=c.S; U=c.U; L=c.L; if (md==="full"){ var nw=new Date(), dm=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate(); rest=(dm-nw.getDate())*(+cfgAt(t).lifeDaily||0); } }
+    else { var e=c.ends[mk]; if (!e) return ""; md=e.md; R=e.R; S=e.S; U=e.U; L=e.L; }
+    if (md==="gamble") return "";
+    function fv(v){ v=Math.round(v); return '<b class="num'+(v<0?' neg':'')+'">'+(v<0?"−"+yen(-v):yen(v))+'</b>'; }
+    function rw(cls,l,v){ return '<div class="r sub'+cls+'"><span>'+l+'</span>'+fv(v)+'</div>'; }
+    var h='<div class="card rows ccar"><div class="r"><span>'+mo+'月末の繰越</span><span class="ctag'+(cur?'':' fix')+'">'+(cur?'このままいくと':'確定')+'</span></div>', A;
+    if (md==="full"){ A=S+rest+U;
+      var subs=rw(" sub2","フリー生活費",S)+(cur?rw(" sub2","生活費の残り",rest):"")+rw(" sub2","娯楽費",U);
+      h+= A>=0 ? rw("","予備費へ",R+A)+rw(" sub2","予備費",R)+subs : rw("","予備費へ",R)+rw("","フリー生活費のマイナス（"+nm+"へ）",A)+subs; }
+    else { A=S+U; h+= A>=0 ? rw("","娯楽費（"+nm+"へ）",A) : rw("","マイナス（"+nm+"へ）",A); }
+    h+=rw("","ロック中（"+nm+"へ）",L);
+    if (cur) h+='<p class="cnote">これ以上使わなかった場合の金額です</p>';
+    return h+'</div>'; }
   function renderCal(){
     var m=aggAll(), t=todayIso(), html="", rs=rareSeq(state.entries);
     var p=calDate.split("-");
@@ -3560,6 +3578,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
       html+='<button class="c'+(d===t?" today":"")+(d===calSel?" sel":"")+'" data-d="'+d+'" aria-pressed="'+(d===calSel)+'" aria-label="'+jd(d)+'"><span class="dn">'+(+d.slice(8))+'</span>'+lf+fn+(a&&a.ex?'<span class="ex"'+(rs.map[d]?' style="background:'+RMAP[rs.map[d]].solid+';box-shadow:0 0 0 2px '+RMAP[rs.map[d]].solid+'55"':'')+'></span>':'')+'</button>';
     }
     html+='</div>';
+    html+=carryHtml(first);
     // day detail
     var c=m[calSel], r=sumRange(m, calSel, calSel);
     html+='<div class="dayh">'+jd(calSel)+'</div>'+(calCat==="all"?miniSum(r):fSumHtml(fSum(m,calSel,calSel)));
