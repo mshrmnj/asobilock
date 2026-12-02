@@ -109,6 +109,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .sin{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:14px}
 .sin i{font-style:normal;font-size:12px;min-width:2.6em}
 .sin input{width:6.5em;text-align:right;border:0;background:transparent;color:var(--ink);font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-size:19px;font-weight:600;padding:6px 0}
+.sin input.w2{width:1.6em!important;flex:none;text-align:center}.sin input.w4{width:3.9em!important;flex:none;text-align:center}.srow .rnote{display:block;font-size:12px;color:var(--muted);font-weight:500}
 .sin input.txt{width:9em;font-family:inherit;font-size:15px;font-weight:500}
 .sin input:focus{outline:none;border-bottom:2px solid var(--unlock)}
 .srow.res{background:transparent;border-bottom:0;min-height:40px;padding-top:6px}
@@ -1452,14 +1453,15 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     <div class="spage" data-sp="habit" hidden>
     <div class="sgh" data-m="full habit">習慣</div>
     <p class="sgd hk-check" data-m="full habit">1回できるごとに、娯楽費 ÷ 月の回数 の額がアンロックされます</p>
-    <p class="sgd hk-q" data-m="full habit">記録した時間に応じて、娯楽費 ÷ 月の目標時間 の額が15分ごとにアンロックされます</p>
+    <p class="sgd hk-q" data-m="full habit">記録した時間に応じて、決めた金額がアンロックされます</p>
     <div class="sgrp" data-m="full habit">
       <label class="srow"><span>習慣の種類</span><span class="sin"><select id="sHabit" class="wsel"><option value="check">シンプル</option><option value="diet">ダイエット</option><option value="study">勉強</option></select></span></label>
       <label class="srow hk-check"><span>習慣の名前</span><span class="sin"><input id="sMenus" type="text" class="txt"></span></label>
       <label class="srow hk-check"><span>月の回数</span><span class="sin"><input id="sMonthly" type="text" inputmode="numeric"><i>回/月</i></span></label>
       <div class="srow res hk-check"><span>1回でアンロック<small>自動計算</small></span><span class="sin"><b class="num" id="sUnitV">0</b><i>円/回</i></span></div>
-      <label class="srow hk-q"><span id="sMonthHL">月の目標時間</span><span class="sin"><input id="sMonthH" type="text" inputmode="decimal"><i>時間/月</i></span></label>
-      <div class="srow res hk-q"><span>15分でアンロック<small>自動計算</small></span><span class="sin"><b class="num" id="sU15V">0</b><i>円/15分</i></span></div>
+      <label class="srow hk-q"><span id="sMonthHL">月の目標時間</span><span class="sin"><input id="sMonthH" class="w2" type="text" inputmode="numeric"><i>時間</i><input id="sMonthM" class="w2" type="text" inputmode="numeric"><i>分</i></span></label>
+      <label class="srow hk-q"><span>金額<small>何分で何円</small></span><span class="sin"><input id="sRateMin" class="w2" type="text" inputmode="numeric"><i>分で</i><input id="sRateYen" class="w4" type="text" inputmode="numeric"><i>円</i></span></label>
+      <div class="srow res hk-q"><span id="sRateNote" class="rnote">　</span></div>
       <label class="srow"><span>週の目標<small>今週の表示用</small></span><span class="sin"><input id="sWeekly" type="text" inputmode="numeric"><i id="sWeeklyU">回/週</i></span></label>
       <label class="srow"><span>週の始まり<small>カレンダーと今週の数え方</small></span><span class="sin"><select id="sWeekStart" class="wsel"><option value="mon">月曜</option><option value="sun">日曜</option></select></span></label>
     </div>
@@ -1652,7 +1654,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     <details data-m="full"><summary>3つの財布（フリー生活費・娯楽費・予備費）</summary><div class="hb">1日の生活費より使わなかった分がフリー生活費に貯まります。娯楽費は習慣でアンロックした分だけ使えます。残りは毎月、予備費に積み上がります。財布の間は「送る」「移す」で動かせます。</div></details>
     <details data-m="full habit"><summary>月が変わった時</summary><div class="hb">1日になると、フリー生活費と娯楽費の残りは予備費に移ります（習慣アンロックモードでは娯楽費が繰り越し）。ロック中の娯楽費は繰り越され、新しい月の娯楽費が足されます。</div></details>
     <div class="hcat" data-m="full habit">習慣</div>
-    <details data-m="full habit"><summary>習慣の種類</summary><div class="hb"><ul><li><b>ダイエット・勉強</b>：記録した時間に応じて、15分ごとにアンロック。金額は「娯楽費 ÷ 月の目標時間」で決まります</li><li><b>シンプル</b>：決めた習慣を1回やるごとにアンロック</li></ul>設定の「習慣と目標」で変えられます。変えた日より前の記録は、前の設定のまま計算されます。</div></details>
+    <details data-m="full habit"><summary>習慣の種類</summary><div class="hb"><ul><li><b>ダイエット・勉強</b>：記録した時間に応じてアンロック。金額は設定の「アンロックする金額」（例：45分で5,000円）で決まります</li><li><b>シンプル</b>：決めた習慣を1回やるごとにアンロック</li></ul>設定の「習慣と目標」で変えられます。変えた日より前の記録は、前の設定のまま計算されます。</div></details>
     <details data-m="full habit"><summary>時間で記録する・詳しく記録する</summary><div class="hb">「今日の運動を記録」から時間を選んで記録します。1日に何回でも記録できます（演出が出るのはその日の最初だけ）。種類・消費カロリー・科目・メモは「詳しく記録する」から入れられます（任意）。</div></details>
     <details data-m="full habit"><summary>体重の記録</summary><div class="hb">ダイエットを選ぶと、ホームに「今日の体重を記録」が出ます。1日1つで、同じ日に入れ直すと上書きされます。アンロックはしません。</div></details>
     <details data-m="full habit"><summary>目標と推移、期限が来たら</summary><div class="hb">体重と期限、または試験と日付を目標にできます。ホームの目標カードを押すと推移が見られます。期限が来ると結果を聞かれ、「これまでの目標」に残ります。試験の結果がまだの時は「まだ結果が出ていない」を選べます。</div></details>
@@ -1759,8 +1761,8 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
   function yen(n){ var r=Math.round(n); return (r<0?"−¥":"¥")+Math.abs(r).toLocaleString("ja-JP"); }
   function signed(n){ var r=Math.round(n); return (r>0?"+":r<0?"−":"±")+"¥"+Math.abs(r).toLocaleString("ja-JP"); }
 
-  var MONEY_KEYS=["income","fixed","lifeDaily","gorakuMonthly","unit","monthlyTimes","mode","habit","monthMin","unit15"];
-  function pickMoney(s){ var o={}; MONEY_KEYS.forEach(function(k){ o[k]=s[k]; }); o.mode=s.mode||"full"; o.habit=s.habit||"check"; o.monthMin=+s.monthMin||0; o.unit15=+s.unit15||0; return o; }
+  var MONEY_KEYS=["income","fixed","lifeDaily","gorakuMonthly","unit","monthlyTimes","mode","habit","monthMin","unit15","rateMin","rateYen"];
+  function pickMoney(s){ var o={}; MONEY_KEYS.forEach(function(k){ o[k]=s[k]; }); o.mode=s.mode||"full"; o.habit=s.habit||"check"; o.monthMin=+s.monthMin||0; o.unit15=+s.unit15||0; o.rateMin=+s.rateMin||0; o.rateYen=+s.rateYen||0; return o; }
   function habitAt(d){ return cfgAt(d).habit||"check"; }
   function curMode(){ return state.settings.mode||"full"; }
   function modeAt(d){ return cfgAt(d).mode||"full"; }
@@ -1772,7 +1774,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     var c0=cfgAt(dIso(start)), fd=(+c0.lifeDaily||0), cap=+c0.gorakuMonthly||0, budSum=0;
     var weekStart=(function(){ var d=new Date(); var w=state.settings.weekStart==="sun"?d.getDay():(d.getDay()+6)%7; d.setDate(d.getDate()-w); return iso(d); })();
     var r={R:0,L:0,U:0,S:0,E:0,days:Math.max(0,end-start+1),fd:fd,cap:cap,food:0,foodToday:0,shopMonth:0,goraku:0,todayGoraku:0,exCount:0,weekEx:0,repaid:0,unlocked:0,monthTotal:0,monthUnlocked:0};
-    var byDay={}, wkd={};
+    var byDay={}, wkd={}, qAcc=null;
     entries.forEach(function(e){ if(!e.date) return; var k=dayNum(e.date); if(k<start||k>end) return; (byDay[k]=byDay[k]||[]).push(e); });
     for (var d=start; d<=end; d++){
       var cd=cfgAt(dIso(d)), md=cd.mode||"full"; fd=md==="full"?(+cd.lifeDaily||0):0;
@@ -1791,7 +1793,10 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
         if (e.kind==="weight") return;
         if (e.kind==="exercise" && e.mins!=null){
           r.exCount+=1; if (e.date>=weekStart && !wkd[e.date]){ wkd[e.date]=1; r.weekEx+=1; }
-          var want=Math.round((+cfgAt(e.date).unit15||0)*(+e.mins||0)/15), amq=Math.max(0, Math.min(want, r.L)); r.L-=amq; r.unlocked+=amq; r.monthUnlocked+=amq;
+          var cq=cfgAt(e.date), want;
+          if (+cq.rateMin>0){ var qk=e.date.slice(0,7)+"|"+cq.rateMin+"|"+cq.rateYen; if (!qAcc || qAcc.k!==qk) qAcc={k:qk, m:0, got:0}; qAcc.m+=(+e.mins||0); var tot=Math.round(qAcc.m*(+cq.rateYen||0)/(+cq.rateMin)); want=tot-qAcc.got; qAcc.got=tot; }
+          else want=Math.round((+cq.unit15||0)*(+e.mins||0)/15);
+          var amq=Math.max(0, Math.min(want, r.L)); r.L-=amq; r.unlocked+=amq; r.monthUnlocked+=amq;
           var rq=r.S<0 ? Math.min(amq,-r.S) : 0; r.S+=rq; r.repaid+=rq; r.U+=amq-rq;
           return;
         }
@@ -1873,7 +1878,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     else if (nxt<=0){ var nm1=(function(){ var tt=todayIso(), y=+tt.slice(0,4), mo=+tt.slice(5,7)+1; if (mo>12){ mo=1; y++; } return y+"-"+pad(mo)+"-01"; })(); nx.innerHTML="<span>来月1日</span><b>+"+yen(+cfgAt(nm1).gorakuMonthly||0)+"</b>"; }
     else if (S<0) nx.innerHTML="<span>次の習慣</span><span>返済へ <b>"+yen(nxt)+"</b></span>";
     else nx.innerHTML="<span>次の習慣</span><b>+"+yen(nxt)+"</b>";
-    if (c.days && nxt>0 && isQ(habitNow())){ var u15=Math.min(+cfgAt(todayIso()).unit15||0, Math.max(L,0)); nx.innerHTML = S<0 ? "<span>15分ごとに</span><span>返済へ <b>"+yen(u15)+"</b></span>" : "<span>15分ごとに</span><b>+"+yen(u15)+"</b>"; }
+    if (c.days && nxt>0 && isQ(habitNow())){ var rq0=rateQ(cfgAt(todayIso())), u15=Math.min(rq0.y, Math.max(L,0)), rl=rq0.m+"分ごとに"; nx.innerHTML = S<0 ? "<span>"+rl+"</span><span>返済へ <b>"+yen(u15)+"</b></span>" : "<span>"+rl+"</span><b>+"+yen(u15)+"</b>"; }
     $("lockGauge").setAttribute("aria-label","今月"+yen(c.monthTotal)+"のうち"+yen(c.monthUnlocked)+"アンロック");
     var ci=$("capInfo");
     ci.hidden=true;
@@ -2291,7 +2296,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
   function isQ(hk){ return hk==="diet"||hk==="study"; }
   function hkAct(hk){ return hk==="diet"?"運動":hk==="study"?"勉強":(state.settings.menus[0]||"習慣"); }
   function fmtMin(m){ m=Math.round(+m||0); var h=Math.floor(m/60), r=m%60; return h ? (r ? h+"時間"+r+"分" : h+"時間") : r+"分"; }
-  function hrs1(m){ return (Math.round((+m||0)/6)/10)+"時間"; }
+  function hrs1(m){ return (Math.round((+m||0)/60*100)/100)+"時間"; }
   function weightsAll(){ return state.entries.filter(function(e){ return e.kind==="weight" && +e.kg>0 && e.date; }).sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0); }); }
   function lastWeight(){ var w=weightsAll(); return w.length?w[w.length-1]:null; }
   function minsBetween(a,b,hk){ var t=0; state.entries.forEach(function(e){ if (e.kind==="exercise" && e.mins!=null && e.date>=a && e.date<=b && (!hk || (e.hk||hk)===hk)) t+=+e.mins||0; }); return t; }
@@ -2838,10 +2843,16 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
   document.querySelectorAll("input.money").forEach(function(el){ el.addEventListener("blur", fmtMoney); });
   ["sIncome","sFixed","sLife","sGoraku"].forEach(function(id){ $(id).addEventListener("input", updReserve); });
   function updUnit(){ var m=Math.max(1, sv("sMonthly")||1), u=Math.ceil(sv("sGoraku")/m); $("sUnitV").textContent=u.toLocaleString("ja-JP"); updU15(); return u; }
-  function monthMinV(){ var h=parseFloat(String($("sMonthH").value).replace(/[^0-9.]/g,"")); return isNaN(h)||h<=0 ? 0 : Math.round(h*60); }
-  function updU15(){ var mm=monthMinV(), u=mm>0 ? Math.round(sv("sGoraku")/(mm/15)) : 0; $("sU15V").textContent=u.toLocaleString("ja-JP"); return u; }
+  function intV(id){ var v=parseInt(String($(id).value).replace(/[^0-9]/g,""),10); return isNaN(v)||v<0 ? 0 : v; }
+  function monthMinV(){ return intV("sMonthH")*60+intV("sMonthM"); }
+  function hm(m){ var h=Math.floor(m/60), r=m%60; return (h?h+"時間":"")+(r||!h?r+"分":""); }
+  function updU15(){ var rm=intV("sRateMin"), ry=intV("sRateYen"), g=sv("sGoraku"), nt=$("sRateNote");
+    nt.textContent = rm>0 && ry>0 && g>0 ? "月"+hm(Math.ceil(g*rm/ry))+"で全額アンロック" : "　";
+    return rm>0 ? Math.round(ry*15/rm) : 0; }
   function syncHk(){ var hk=$("sHabit").value; $("sheetSettings").setAttribute("data-hk", hk); $("sMonthHL").textContent=hk==="study"?"月の目標の勉強時間":hk==="diet"?"月の目標の運動時間":"月の目標時間"; $("sWeeklyU").textContent=hk==="check"?"回/週":"日/週"; $("gDeadL").textContent=hk==="study"?"試験日":"いつまでに"; }
-  $("sHabit").addEventListener("change", syncHk); $("sMonthH").addEventListener("input", updU15);
+  $("sHabit").addEventListener("change", function(){ syncHk(); if (!intV("sRateMin") && !intV("sRateYen")){ var mm=monthMinV(); $("sRateMin").value="15"; $("sRateYen").value=mm>0?String(Math.round(sv("sGoraku")/(mm/15))):""; } updU15(); });
+  ["sRateMin","sRateYen"].forEach(function(id){ $(id).addEventListener("input", updU15); });
+  $("sRateYen").addEventListener("blur", function(){ var v=intV("sRateYen"); this.value=v?v.toLocaleString("ja-JP"):""; });
   $("sMonthly").addEventListener("input", updUnit); $("sGoraku").addEventListener("input", updUnit);
   var MODE_INFO={full:["家計簿","生活費・娯楽費・予備費を管理して、習慣で娯楽費をアンロックします"],habit:["習慣アンロック","娯楽費だけを、習慣でアンロックします。生活費の支出は記録だけできます"],gamble:["ギャンブル収支","ギャンブルの投資・回収と、遊びなどの支出を記録して、収支を見ます"]};
   function syncModePick(){ var m=curMode(); $("modePick").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.mode===m?"true":"false"); }); $("modeDesc").textContent=MODE_INFO[m][1]; }
@@ -2855,7 +2866,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     $("modeNote").textContent = (to==="gamble" ? "記録は消えずに残ります。生活費・娯楽費・習慣は見えなくなり、お金の計算をしなくなります。" : to==="habit" ? (from==="full"?"記録は消えずに残ります。生活費と予備費は見えなくなり、娯楽費だけを計算します。":"娯楽費を習慣でアンロックします。必要な情報を入れてください。") : "生活費と予備費の計算を始めます。必要な情報を入れてください。");
     $("modeFields").innerHTML=need.map(function(k){ var v=k==="menu"?((s.menus&&s.menus[0])||""):(s[k]||""); return '<label class="f">'+LBL[k][0]+'<input data-k="'+k+'" '+(k==="menu"?'type="text"':'inputmode="numeric" type="text"')+' value="'+(k==="menu"?escH(v):(v?Number(v).toLocaleString("ja-JP"):""))+'" placeholder="'+(k==="menu"?"例：有酸素30分":"0")+'">'+(LBL[k][1]?'<small style="margin-left:6px">'+LBL[k][1]+'</small>':'')+'</label>'; }).join("");
     if (need.indexOf("menu")>=0){
-      var hk0=s.habit||"check", mh0=s.monthMin?Math.round(s.monthMin/6)/10:20;
+      var hk0=s.habit||"check", mh0=s.monthMin?Math.round(s.monthMin/60*100)/100:20;
       $("modeFields").insertAdjacentHTML("afterbegin", '<label class="f">習慣の種類<select id="mHk" class="wsel" style="display:block;width:100%;margin-top:4px"><option value="diet">ダイエット</option><option value="study">勉強</option><option value="check">シンプル</option></select></label><label class="f" id="mMhL">月の目標時間<input id="mMh" type="text" inputmode="decimal" value="'+mh0+'"><small style="margin-left:6px">時間/月</small></label>');
       $("mHk").value=hk0;
       var syncM=function(){ var q=$("mHk").value!=="check"; $("mMhL").hidden=!q; $("modeFields").querySelectorAll('input[data-k="monthlyTimes"],input[data-k="menu"]').forEach(function(inp){ inp.closest("label").hidden=q; }); };
@@ -2894,7 +2905,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
   function fillSettings(){
     var s=state.settings; syncModePick();
     $("sStart").value=s.start; $("sIncome").value=s.income; $("sFixed").value=s.fixed; $("sLife").value=s.lifeDaily; $("sGoraku").value=s.gorakuMonthly;
-    $("sWeekly").value=s.weeklyGoal; $("sWeekStart").value=s.weekStart==="sun"?"sun":"mon"; $("sMonthly").value=s.monthlyTimes||Math.round(s.gorakuMonthly/(s.unit||1))||12; $("sHabit").value=s.habit||"check"; $("sMonthH").value=s.monthMin?String(Math.round(s.monthMin/6)/10):"20"; updUnit(); syncHk(); $("sMenus").value=s.menus.join(", ");
+    $("sWeekly").value=s.weeklyGoal; $("sWeekStart").value=s.weekStart==="sun"?"sun":"mon"; $("sMonthly").value=s.monthlyTimes||Math.round(s.gorakuMonthly/(s.unit||1))||12; $("sHabit").value=s.habit||"check"; var mm0=+s.monthMin||1200; $("sMonthH").value=String(Math.floor(mm0/60)); $("sMonthM").value=String(mm0%60); var rq1=rateQ(s); if (!(rq1.y>0) && mm0>0) rq1={m:15, y:Math.round((+s.gorakuMonthly||0)/(mm0/15))}; $("sRateMin").value=String(rq1.m); $("sRateYen").value=rq1.y?rq1.y.toLocaleString("ja-JP"):""; updUnit(); syncHk(); updU15(); $("sMenus").value=s.menus.join(", ");
     var gl=s.goal||{}; $("gW").value=gl.type==="diet"&&gl.target?gl.target:""; $("gW0").value=gl.type==="diet"&&gl.startKg?gl.startKg:""; $("gName").value=gl.type==="study"?(gl.name||""):""; $("gDead").value=gl.type===(s.habit||"check")?(gl.deadline||""):"";
     fmtMoney(); updReserve(); buildSkins(); $("sndTgl").setAttribute("aria-pressed", state.settings.sound?"true":"false"); $("appVer").textContent="v"+APP_VERSION; renderAmtCol();
   }
@@ -2961,12 +2972,15 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     var menus=$("sMenus").value.split(/[,、，]/).map(function(x){return x.trim();}).filter(Boolean);
     var hk=$("sHabit").value, mmin=monthMinV();
     if (hk!=="check" && !(mmin>0)){ $("sMonthH").focus(); toast("月の目標時間を入れてください",true); return; }
+    var rMin=intV("sRateMin"), rYen=intV("sRateYen");
+    if (hk!=="check" && !(rMin>0 && rYen>0)){ $(rMin>0?"sRateYen":"sRateMin").focus(); toast("アンロックする金額（何分で何円）を入れてください",true); return; }
     var gW=parseFloat(String($("gW").value).replace(/[^0-9.]/g,"")), gW0=parseFloat(String($("gW0").value).replace(/[^0-9.]/g,"")), gName=$("gName").value.trim(), gDead=$("gDead").value, ogl=state.settings.goal, ngl;
     if (hk==="diet" && gW>0 && gDead){ ngl={type:"diet", target:Math.round(gW*10)/10, deadline:gDead, startKg:gW0>0?Math.round(gW0*10)/10:(lastWeight()?lastWeight().kg:null)}; }
     else if (hk==="study" && gName && gDead){ ngl={type:"study", name:gName, deadline:gDead}; }
     if (ngl){ ngl.start = (ogl && ogl.type===ngl.type && ogl.start && !ogl.result) ? ogl.start : todayIso(); ngl.id=(ogl && ogl.type===ngl.type && !ogl.result && ogl.id) ? ogl.id : gid("g_"); }
     else if (hk!=="check" && ogl && ogl.type===hk) ngl=undefined; else ngl=ogl;
     var s=Object.assign({}, state.settings, {habit:hk, monthMin:hk==="check"?(+state.settings.monthMin||0):mmin, unit15:hk==="check"?(+state.settings.unit15||0):updU15(), goal:ngl, start:$("sStart").value||DEFAULTS.start, income:num("sIncome",DEFAULTS.income), fixed:num("sFixed",DEFAULTS.fixed), lifeDaily:num("sLife",DEFAULTS.lifeDaily), gorakuMonthly:num("sGoraku",DEFAULTS.gorakuMonthly), unit:updUnit(), monthlyTimes:Math.max(1,num("sMonthly",15)), weeklyGoal:num("sWeekly",DEFAULTS.weeklyGoal), weekStart:$("sWeekStart").value==="sun"?"sun":"mon", onboarded:true, menus:menus.length?menus:DEFAULTS.menus, skin:state.settings.skin||"kakeibo"});
+    if (hk!=="check"){ var os=state.settings; if (!(+os.rateMin>0) && rMin===15 && rYen===(+os.unit15||0)){ delete s.rateMin; delete s.rateYen; s.unit15=+os.unit15||0; } else { s.rateMin=rMin; s.rateYen=rYen; } }
     var old=state.settings, nv=pickMoney(s), ov=pickMoney(old), changed=MONEY_KEYS.some(function(k){ return (k==="mode"||k==="habit") ? nv[k]!==ov[k] : +nv[k]!==+ov[k]; });
     if (s.goal===undefined) delete s.goal;
     function commit(hist){ if (hist) s.hist=hist; store.saveSettings(s); state.settings=s; $("applyModal").classList.remove("open"); render(); toast("保存しました",true); fillSettings(); if (spAfterSave){ var af=spAfterSave; spAfterSave=null; af(); } else spGo("top"); }
@@ -2986,7 +3000,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     $("applyCancel").onclick=function(){ $("applyModal").classList.remove("open"); };
   };
 
-  var APP_VERSION="1.11.2";
+  var APP_VERSION="1.12.0";
   /* ---------- rare unlock ---------- */
   var RARE=[
     {k:"kami",n:"神",p:1/16384,lab:"1/16384",col:"linear-gradient(135deg,#FF4D4D,#FFC93C,#5BFF8A,#3BC8FF,#B05BFF)",solid:"#B05BFF",t:"GOD UNLOCK"},
@@ -3203,8 +3217,9 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     if (stage) stage.addEventListener("click", function(){ fx.classList.add("out"); setTimeout(function(){ fx.remove(); },400); });
     setTimeout(function(){ fx.classList.add("out"); },dur); setTimeout(function(){ fx.remove(); },dur+450);
   }
+  function rateQ(cf){ return +cf.rateMin>0 ? {m:+cf.rateMin, y:+cf.rateYen||0} : {m:15, y:+cf.unit15||0}; }
   function nextMonth1(){ var tt=todayIso(), y=+tt.slice(0,4), mo=+tt.slice(5,7)+1; if (mo>12){ mo=1; y++; } return y+"-"+pad(mo)+"-01"; }
-  function zeroWhy(d, q){ var cf=cfgAt(d||todayIso()), per = q ? (+cf.unit15||0) : (+cf.unit||0), c0=compute(), nm=nextMonth1(), capN=+cfgAt(nm).gorakuMonthly||0;
+  function zeroWhy(d, q){ var cf=cfgAt(d||todayIso()), per = q ? rateQ(cf).y : (+cf.unit||0), c0=compute(), nm=nextMonth1(), capN=+cfgAt(nm).gorakuMonthly||0;
     if (!(+cf.gorakuMonthly>0) || !(per>0)) return capN>0 && !(+cf.gorakuMonthly>0) ? "今月は娯楽費が0円の設定なので、アンロックはありません（"+md(nm)+"から"+yen(capN)+"）" : "娯楽費が0円の設定なので、アンロックはありません";
     if (!(c0.monthTotal>0)) return "今月はアンロックできる娯楽費がありません（"+md(nm)+"から"+yen(capN)+"）";
     return "今月分はすべてアンロック済みです"; }
@@ -3702,7 +3717,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
   function openOnb(fresh){
     var s=state.settings;
     ob = fresh===true ? {mode:null, hk:null, monthH:20, income:0, fixed:0, life:0, goraku:0, unit:5000, weekly:3, monthly:12, menu:"", start:todayIso()}
-      : {income:s.income, fixed:s.fixed, life:s.lifeDaily, goraku:s.gorakuMonthly, unit:s.unit, weekly:s.weeklyGoal, monthly:s.monthlyTimes||Math.round(s.gorakuMonthly/(s.unit||1))||12, menu:(s.menus&&s.menus[0])||"", start:s.start||todayIso(), mode:s.mode||"full", hk:s.habit||"check", monthH:s.monthMin?Math.round(s.monthMin/6)/10:20};
+      : {income:s.income, fixed:s.fixed, life:s.lifeDaily, goraku:s.gorakuMonthly, unit:s.unit, weekly:s.weeklyGoal, monthly:s.monthlyTimes||Math.round(s.gorakuMonthly/(s.unit||1))||12, menu:(s.menus&&s.menus[0])||"", start:s.start||todayIso(), mode:s.mode||"full", hk:s.habit||"check", monthH:s.monthMin?Math.round(s.monthMin/60*100)/100:20};
     obStep=0; closeSheets(); $("onbClose").hidden = false; obRender(); $("onb").classList.add("open");
   }
   $("onbClose").onclick=function(){ $("onb").classList.remove("open"); $("openHelp").onclick(); };
