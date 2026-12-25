@@ -104,6 +104,16 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .sgd{font-size:11.5px;color:var(--muted);margin:0 0 8px;line-height:1.5}
 .sgd:empty{display:none}
 .sgrp{background:var(--bg);border-radius:12px;padding:0 12px;margin-bottom:6px}
+.fxed{padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.fxr{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.fxr input{min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:15px;font-family:inherit}
+.fxr .fxn{flex:1}.fxr .fxa{width:6.4em;flex:none;text-align:right;font-weight:600}@media (max-width:340px){.fxr input{font-size:14px;padding:8px}.fxr .fxa{width:5.6em}}
+.fxr i{font-style:normal;color:var(--muted);font-size:13px}
+.fxr .fxx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;line-height:1}
+.fxadd,.fxopen{width:100%;border:1px dashed var(--line);background:transparent;color:var(--unlock);border-radius:12px;padding:10px;font-weight:700;font-size:14px;font-family:inherit}
+.fxnote{font-size:12px;color:var(--muted);margin:6px 2px 0}
+input.fxsum{opacity:.75}
+.onb .fxed{border:0;margin-top:10px}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid var(--line);font-size:14px}
 .srow:last-child{border-bottom:0}
 .srow small{display:block;font-size:10.5px;color:var(--muted);line-height:1.2}
@@ -1438,6 +1448,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     <div class="sgrp" data-m="full habit">
       <label class="srow" data-m="full"><span>手取り</span><span class="sin"><input id="sIncome" class="money" type="text" inputmode="numeric"><i>円/月</i></span></label>
       <label class="srow" data-m="full"><span>固定費</span><span class="sin"><input id="sFixed" class="money" type="text" inputmode="numeric"><i>円/月</i></span></label>
+      <div class="fxed" data-m="full" id="sFx"></div>
       <label class="srow" data-m="full"><span>生活費<small>食費込み</small></span><span class="sin"><input id="sLife" class="money" type="text" inputmode="numeric"><i>円/日</i></span></label>
       <label class="srow"><span>娯楽</span><span class="sin"><input id="sGoraku" class="money" type="text" inputmode="numeric"><i>円/月</i></span></label>
       <div class="srow res" id="reserveBox" data-m="full"><span><span id="reserveLbl">予備費</span><small>自動計算</small></span><span class="sin"><b class="num" id="reserveV">0</b><i>円/月</i></span></div>
@@ -2504,10 +2515,32 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
   var spCur="top", spSnap=null, spNext=null, spAfterSave=null;
   var SPT={top:"設定",mode:"モード",money:"お金",habit:"習慣と目標",look:"見た目",data:"データ"};
   function spFields(p){ return [].slice.call(document.querySelectorAll('#sheetSettings .spage[data-sp="'+p+'"] input, #sheetSettings .spage[data-sp="'+p+'"] select')).filter(function(el){ return el.id && el.type!=="file"; }); }
-  function spVals(p){ var o={}; spFields(p).forEach(function(el){ o[el.id]=el.value; }); return o; }
+  /* ---------- 固定費の内訳 ---------- */
+  var FX_EX=["家賃","光熱費","通信費","サブスク","積立"];
+  function fxClean(items){ return (items||[]).map(function(x){ return {n:String(x.n||"").trim().slice(0,20), a:Math.max(0,parseInt(String(x.a).replace(/[^0-9]/g,""),10)||0)}; }).filter(function(x){ return x.n || x.a>0; }); }
+  function fxSum(items){ return (items||[]).reduce(function(t,x){ return t+(parseInt(String(x.a).replace(/[^0-9]/g,""),10)||0); },0); }
+  function fxMount(root, pre, items, total, onChange){
+    function sync(){ if (items.length){ total.value=fxSum(items).toLocaleString("ja-JP"); total.readOnly=true; total.classList.add("fxsum"); } else { total.readOnly=false; total.classList.remove("fxsum"); } if (onChange) onChange(); }
+    function draw(focusLast){
+      if (!items.length){ root.innerHTML='<button type="button" class="fxopen">＋ 内訳で入力する</button>'; }
+      else root.innerHTML=items.map(function(x,i){ return '<div class="fxr"><input id="'+pre+'n'+i+'" class="fxn" type="text" maxlength="20" placeholder="例：'+FX_EX[i%FX_EX.length]+'" value="'+escH(x.n||"")+'"><input id="'+pre+'a'+i+'" class="fxa" type="text" inputmode="numeric" placeholder="0" value="'+(x.a?(+String(x.a).replace(/[^0-9]/g,"")).toLocaleString("ja-JP"):"")+'"><i>円</i><button type="button" class="fxx" data-fxx="'+i+'" aria-label="この項目を消す">×</button></div>'; }).join("")
+        +'<button type="button" class="fxadd">＋ 項目を追加</button><p class="fxnote">合計が固定費になります</p>';
+      root.querySelectorAll(".fxn").forEach(function(el,i){ el.addEventListener("input", function(){ items[i].n=el.value; if (onChange) onChange(); }); });
+      root.querySelectorAll(".fxa").forEach(function(el,i){ el.addEventListener("input", function(){ items[i].a=el.value; sync(); });
+        el.addEventListener("blur", function(){ var v=parseInt(String(el.value).replace(/[^0-9]/g,""),10); el.value=isNaN(v)?"":v.toLocaleString("ja-JP"); }); });
+      if (focusLast){ var ns=root.querySelectorAll(".fxn"); if (ns.length) ns[ns.length-1].focus(); }
+    }
+    root.onclick=function(ev){ var b=ev.target.closest("button"); if (!b) return;
+      if (b.classList.contains("fxopen") || b.classList.contains("fxadd")){ items.push({n:"",a:""}); draw(true); sync(); }
+      else if (b.dataset.fxx!=null){ items.splice(+b.dataset.fxx,1); draw(false); sync(); } };
+    draw(false); if (items.length) sync(); else { total.readOnly=false; total.classList.remove("fxsum"); }
+    return items;
+  }
+  var sFxItems=[];
+  function spVals(p){ var o={}; spFields(p).forEach(function(el){ if (!el.closest(".fxed")) o[el.id]=el.value; }); if (p==="money") o._fx=JSON.stringify(fxClean(sFxItems)); return o; }
   function spGo(p){ spCur=p; document.querySelectorAll("#sheetSettings .spage").forEach(function(x){ x.hidden = x.dataset.sp!==p; }); $("spBack").hidden = p==="top"; $("setTitle").textContent = (p==="money" && curMode()==="gamble") ? "開始日" : SPT[p]; spSnap = (p==="money"||p==="habit") ? spVals(p) : null; if (p==="top") renderSpMenu(); $("sheetSettings").scrollTop=0; }
   function spDirty(){ if (!spSnap || !$("sheetSettings").classList.contains("open")) return []; var now=spVals(spCur), ch=[];
-    Object.keys(now).forEach(function(id){ if (now[id]===spSnap[id]) return; var el=$(id), row=el.closest(".srow"); if (!row || row.offsetParent===null) return; var lb=row.querySelector("span"), t=lb ? (lb.childNodes[0].textContent||"").trim() : id; if (ch.indexOf(t)<0) ch.push(t); });
+    Object.keys(now).forEach(function(id){ if (now[id]===spSnap[id]) return; if (id==="_fx"){ if ($("sFx").offsetParent!==null && ch.indexOf("固定費の内訳")<0) ch.push("固定費の内訳"); return; } var el=$(id); if (!el) return; var row=el.closest(".srow"); if (!row || row.offsetParent===null) return; var lb=row.querySelector("span"), t=lb ? (lb.childNodes[0].textContent||"").trim() : id; if (ch.indexOf(t)<0) ch.push(t); });
     return ch; }
   function spGuard(next){ spAfterSave=null; var ch=spDirty(); if (!ch.length){ next(); return; } spNext=next; $("unsavedD").textContent="「"+ch.join("」「")+"」を変えています。保存しますか？"; $("unsavedModal").classList.add("open"); }
   $("spBack").onclick=function(){ spGuard(function(){ fillSettings(); spGo("top"); }); };
@@ -2905,7 +2938,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
   function escH(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function fillSettings(){
     var s=state.settings; syncModePick();
-    $("sStart").value=s.start; $("sIncome").value=s.income; $("sFixed").value=s.fixed; $("sLife").value=s.lifeDaily; $("sGoraku").value=s.gorakuMonthly;
+    $("sStart").value=s.start; $("sIncome").value=s.income; $("sFixed").value=s.fixed; sFxItems=fxMount($("sFx"),"sFx",(s.fixedItems||[]).map(function(x){ return {n:x.n,a:x.a}; }),$("sFixed"),updReserve); $("sLife").value=s.lifeDaily; $("sGoraku").value=s.gorakuMonthly;
     $("sWeekly").value=s.weeklyGoal; $("sWeekStart").value=s.weekStart==="sun"?"sun":"mon"; $("sMonthly").value=s.monthlyTimes||Math.round(s.gorakuMonthly/(s.unit||1))||12; $("sHabit").value=s.habit||"check"; var mm0=+s.monthMin||1200; $("sMonthH").value=String(Math.floor(mm0/60)); $("sMonthM").value=String(mm0%60); var rq1=rateQ(s); if (!(rq1.y>0) && mm0>0) rq1={m:15, y:Math.round((+s.gorakuMonthly||0)/(mm0/15))}; $("sRateMin").value=String(rq1.m); $("sRateYen").value=rq1.y?rq1.y.toLocaleString("ja-JP"):""; updUnit(); syncHk(); updU15(); $("sMenus").value=s.menus.join(", ");
     var gl=s.goal||{}; $("gW").value=gl.type==="diet"&&gl.target?gl.target:""; $("gW0").value=gl.type==="diet"&&gl.startKg?gl.startKg:""; $("gName").value=gl.type==="study"?(gl.name||""):""; $("gDead").value=gl.type===(s.habit||"check")?(gl.deadline||""):"";
     fmtMoney(); updReserve(); buildSkins(); $("sndTgl").setAttribute("aria-pressed", state.settings.sound?"true":"false"); $("appVer").textContent="v"+APP_VERSION; renderAmtCol();
@@ -2984,6 +3017,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     if (hk!=="check"){ var os=state.settings; if (!(+os.rateMin>0) && rMin===15 && rYen===(+os.unit15||0)){ delete s.rateMin; delete s.rateYen; s.unit15=+os.unit15||0; } else { s.rateMin=rMin; s.rateYen=rYen; } }
     var old=state.settings, nv=pickMoney(s), ov=pickMoney(old), changed=MONEY_KEYS.some(function(k){ return (k==="mode"||k==="habit") ? nv[k]!==ov[k] : +nv[k]!==+ov[k]; });
     if (s.goal===undefined) delete s.goal;
+    var fxi=fxClean(sFxItems); if (fxi.length) s.fixedItems=fxi; else delete s.fixedItems;
     function commit(hist){ if (hist) s.hist=hist; store.saveSettings(s); state.settings=s; $("applyModal").classList.remove("open"); render(); toast("保存しました",true); fillSettings(); if (spAfterSave){ var af=spAfterSave; spAfterSave=null; af(); } else spGo("top"); }
     if (s.start!==old.start){ commit([{from:s.start, v:nv}]); return; }
     if (!changed){ commit(null); return; }
@@ -3001,7 +3035,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     $("applyCancel").onclick=function(){ $("applyModal").classList.remove("open"); };
   };
 
-  var APP_VERSION="1.13.0";
+  var APP_VERSION="1.14.0";
   /* ---------- rare unlock ---------- */
   var RARE=[
     {k:"kami",n:"神",p:1/16384,lab:"1/16384",col:"linear-gradient(135deg,#FF4D4D,#FFC93C,#5BFF8A,#3BC8FF,#B05BFF)",solid:"#B05BFF",t:"GOD UNLOCK"},
@@ -3659,7 +3693,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
       +'<div class="w3"><span class="dot" style="background:var(--muted)"></span><div><b>予備費</b><span>残りのお金。毎月自動で積み上がる。いざという時に移せる</span></div></div>'
       +'</div>'; }, next:"はじめる"},
     {t:"手取り", m:["full"], key:"income", q:"毎月の手取りは？", lead:"給料として口座に振り込まれる金額です。", unit:"円/月"},
-    {t:"固定費", m:["full"], key:"fixed", q:"毎月の固定費は？", lead:"家賃・光熱費・通信・サブスク・積立など、毎月決まって出ていくお金の合計です。", unit:"円/月"},
+    {t:"固定費", m:["full"], key:"fixed", fx:true, q:"毎月の固定費は？", lead:"家賃・光熱費・通信・サブスク・積立など、毎月決まって出ていくお金の合計です。", unit:"円/月"},
     {t:"生活費", m:["full"], key:"life", q:"1日の生活費は？", lead:"食費・日用品・交通など、毎日の暮らしに使うお金です。使わなかった分はフリー生活費に貯まります。", unit:"円/日",
       extra:function(){ return '<div class="note2">月あたり <b>'+yen(ob.life*30)+'</b>（30日の場合）</div>'; }},
     {t:"娯楽", m:["full","habit"], key:"goraku", q:"娯楽に使うのは月いくら？", lead:"毎月1日にこの額がロックされます。習慣をこなすたびに少しずつアンロックされて、使えるようになります。", unit:"円/月"},
@@ -3714,8 +3748,9 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     $("onbProg").style.width=((obStep)/Math.max(1,LS.length-1)*100)+"%";
     var html = obStep>0 && obStep<LS.length-1 ? '<div class="step">'+obStep+' / '+(LS.length-2)+'　'+st.t+'</div>' : '';
     if (st.render) html+=st.render();
-    else html+='<h2>'+st.q+'</h2><p class="lead">'+st.lead+'</p><label class="big"><input id="obIn" class="ob-n" data-k="'+st.key+'" inputmode="numeric" value="'+c0(ob[st.key])+'"><i>'+st.unit+'</i></label>'+(st.extra?'<div id="obExtra">'+st.extra()+'</div>':'');
+    else html+='<h2>'+st.q+'</h2><p class="lead">'+st.lead+'</p><label class="big"><input id="obIn" class="ob-n" data-k="'+st.key+'" inputmode="numeric" value="'+c0(ob[st.key])+'"><i>'+st.unit+'</i></label>'+(st.extra?'<div id="obExtra">'+st.extra()+'</div>':'')+(st.fx?'<div class="fxed" id="obFx"></div>':'');
     body.innerHTML=html;
+    if (st.fx){ ob.fixedItems=fxMount($("obFx"),"obFx",ob.fixedItems||[],$("obIn"),function(){ if (ob.fixedItems.length) ob.fixed=fxSum(ob.fixedItems); obBtn(); }); }
     body.querySelectorAll(".ob-n").forEach(function(el){
       el.addEventListener("input", function(){ ob[el.dataset.k]= el.dataset.k==="monthH" ? (parseFloat(String(el.value).replace(/[^0-9.]/g,""))||0) : n0(el.value); if ($("obMonthH") && $("obTimes")) $("obTimes").innerHTML='15分あたり <b>'+yen(ob.monthH>0?Math.round(ob.goraku/(ob.monthH*4)):0)+'</b> アンロック'; if (st.extra) $("obExtra").innerHTML=st.extra(); if ($("obTimes") && !$("obMonthH")) $("obTimes").innerHTML=obUnitText(); obBtn(); });
       el.addEventListener("blur", function(){ if (el.dataset.k!=="weekly" && el.dataset.k!=="monthly" && el.dataset.k!=="monthH") el.value=c0(n0(el.value)); });
@@ -3747,6 +3782,7 @@ body.wi #openWi{background:var(--wi)!important;border-color:var(--wi)!important;
     var om=ob.mode||"full", full=om==="full", gm=om==="gamble";
     var s=Object.assign({}, state.settings, {mode:om, hist:null, start:ob.start||todayIso(), income:full?ob.income:0, fixed:full?ob.fixed:0, lifeDaily:full?ob.life:0, gorakuMonthly:gm?0:ob.goraku, unit:gm?0:Math.ceil(ob.goraku/Math.max(1,ob.monthly)), monthlyTimes:gm?0:ob.monthly, weeklyGoal:ob.weekly||0, menus:[(ob.menu||"習慣").trim()], onboarded:true});
     var ohk=(!gm && ob.hk) ? ob.hk : "check"; s.habit=ohk;
+    var ofx=full?fxClean(ob.fixedItems):[]; if (ofx.length) s.fixedItems=ofx; else delete s.fixedItems;
     if (ohk!=="check"){ s.monthMin=Math.round(ob.monthH*60); s.unit15=Math.round(s.gorakuMonthly/(s.monthMin/15)); var gw=parseFloat(ob.gW), gw0=parseFloat(ob.gW0);
       if (ohk==="diet" && gw>0 && ob.gDead) s.goal={type:"diet", target:Math.round(gw*10)/10, startKg:gw0>0?Math.round(gw0*10)/10:null, deadline:ob.gDead, start:todayIso(), id:gid("g_")};
       else if (ohk==="study" && (ob.gName||"").trim() && ob.gDead) s.goal={type:"study", name:ob.gName.trim(), deadline:ob.gDead, start:todayIso(), id:gid("g_")}; }
